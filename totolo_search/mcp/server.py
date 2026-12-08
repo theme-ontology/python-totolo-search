@@ -5,8 +5,9 @@ Tools, at a glance:
   search_themes(q)       — find literary THEMES (e.g. "betrayal", "destiny")
   search_stories(q)      — find STORIES (films, books, episodes…)
   search_collections(q)  — find COLLECTIONS (named groups of stories)
-  search_annotations(q)  — find story-theme ANNOTATIONS by their motivation text
-                           (WHY a given theme applies to a given story)
+  search_annotations(q)  — find story-theme ANNOTATIONS (WHY a given theme applies to a given
+                           story): keywords match theme name, story id/title, motivation and
+                           level; the semantic side matches the motivation only
   list_themes(offset)    — page through ALL theme names
   list_stories(offset)   — page through ALL story names (title + date)
   get_document(name)     — the full record for a theme/story/collection/annotation
@@ -90,10 +91,17 @@ def search_collections(query: str, limit: int = 20, fuzzy: bool = True, semantic
 @mcp.tool()
 @_doc(_SYNTAX)
 def search_annotations(query: str, limit: int = 20, fuzzy: bool = True, semantic: bool = True) -> list[dict]:
-    """Search the story-theme ANNOTATIONS by their motivation prose — i.e. find where the ontology
-    explains WHY a theme applies to a story. Returns {name, story, story_title, theme, level,
-    motivation}; `level` is choice/major/minor/not; `name` is "<story> :: <theme>". Use this to find
-    precedent for how a theme has been argued/applied. """
+    """Search the story-theme ANNOTATIONS, i.e. where the ontology explains WHY a theme applies to
+    a story. Use this to find precedent for how a theme has been argued/applied, or (query = a
+    theme name or story title) to list that theme's/story's annotations. Returns {name, story,
+    story_title, theme, level, motivation}; `level` is choice/major/minor/not; `name` is
+    "<story> :: <theme>"; `motivation` is cut to 300 chars + "..." (get_document(name) has all of
+    it). The keyword side matches the theme name, story id and story title (weighted 2.5x) as well
+    as the motivation prose (1x) and the level, so a row can match without the query words being
+    in its motivation. Each +required term may be satisfied by any of those fields, and by a
+    1-edit near match unless fuzzy=False. The semantic side embeds the motivation only, leads the
+    ranking when semantic=True, and is NOT filtered by +/-; for strict term matching pass
+    semantic=False (plus fuzzy=False for exact terms). """
     return _get_engine().search_annotations(query, limit, fuzzy=fuzzy, semantic=semantic)
 
 

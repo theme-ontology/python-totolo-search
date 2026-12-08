@@ -213,8 +213,11 @@ class SearchEngine:
         return self._ann
 
     def search_annotations(self, query, limit=20, fuzzy=True, semantic=True):
-        """Search the motivation prose of story-theme annotations (WHY a theme applies to a story).
-        Semantic leads when on (motivations are prose); semantic=False gives keyword-only."""
+        """Search story-theme annotations (WHY a theme applies to a story). The keyword side matches
+        theme name + story id + story title (2.5x), the motivation prose (1x) and the level; each
+        +required term may be met by any of those fields (and by a 1-edit near match when fuzzy).
+        The semantic side embeds the motivation only, leads when on (RRF weight 2.0 vs 1.0) and is
+        not filtered by +/-; semantic=False gives keyword-only. Motivation is cut to 300 chars."""
         if not idx_module.annotations_built():
             return []
         idx, emb, names, name_map = self._ensure_ann()
